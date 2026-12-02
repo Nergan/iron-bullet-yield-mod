@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ github.server_url == 'https://github.com' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        id: versions
+        run: |
+          set -euo pipefail
+          mod_version="$(grep -E '^mod_version=' gradle.properties | cut -d= -f2- | tr -d '\r')"
+          echo "mod_version=${mod_version}" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.7"
+      - run: gradle build --stacktrace
+      - name: Collect the jar
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp -v build/libs/ironbulletyield-neoforge-1.21.1-${{ steps.versions.outputs.mod_version }}.jar release-assets/
+          test -s release-assets/ironbulletyield-neoforge-1.21.1-${{ steps.versions.outputs.mod_version }}.jar
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf release-split
+          dir="release-split/minecraft-1.21.1-neoforge"
+          mkdir -p "${dir}"
+          printf '%s\n' "Iron Bullet Yield for Minecraft 1.21.1 NeoForge" > "${dir}/title.txt"
+          printf '%s\n' "Minecraft **1.21.1** / NeoForge. Put the jar in \`mods\`. Iron's Arms 'n Artifice 1.21.1-1.2.0 or newer and Kotlin for Forge 5.8 or newer are required and are not inside this jar." > "${dir}/body.md"
+          cp -v release-assets/ironbulletyield-*.jar "${dir}/"
+          python3 .github/scripts/publish-split-releases.py release-split

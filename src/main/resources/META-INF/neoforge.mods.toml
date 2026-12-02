@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MPL-2.0"
+issueTrackerURL = "https://github.com/Nergan/iron-bullet-yield-mod/issues"
+
+[[mods]]
+modId = "ironbulletyield"
+version = "${version}"
+displayName = "Iron Bullet Yield"
+authors = "Nergan"
+description = '''
+Server setting for how many bullets an iron ingot above blackpowder crafts.
+'''
+
+[[dependencies.ironbulletyield]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.221,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ironbulletyield]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ironbulletyield]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "[5.8,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ironbulletyield]]
+modId = "irons_artifice"
+type = "required"
+versionRange = "[1.21.1-1.2.0,)"
+ordering = "AFTER"
+side = "BOTH"
